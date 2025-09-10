@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Payroll Management System</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<!-- LOGIN PAGE -->
+<div id="login-page">
+  <div id="login-box" role="dialog" aria-modal="true" aria-labelledby="loginTitle" tabindex="-1">
+    <div class="login-logo">
+      <i class="fas fa-money-check-alt"></i>
+    </div>
+    <h2 id="loginTitle">Payroll System Login</h2>
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username" required placeholder="Enter username" />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" required placeholder="Enter password" />
+      </div>
+      <button type="submit" class="btn" id="loginBtn">
+        <span class="btn-text">Login</span>
+        <div class="spinner hidden"></div>
+      </button>
+      <div id="loginAlert" class="alert alert-error hidden" role="alert">
+        <i class="fas fa-exclamation-circle"></i>
+        <span class="alert-message"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN CONTAINER (hidden until login) -->
+<div id="main-app" class="container hidden" role="main" aria-label="Payroll Management System">
+
+  <header class="dashboard-header" aria-label="Payroll Dashboard Header">
+    <div>
+      <h1>Payroll Management Dashboard</h1>
+      <p>Welcome, <span id="userName">Admin</span>! <span id="currentDate"></span></p>
+    </div>
+    <div class="user-info">
+      <div class="user-avatar">A</div>
+      <div class="dark-mode-toggle">
+        <label for="darkModeToggle">Dark Mode</label>
+        <label class="toggle-switch">
+          <input type="checkbox" id="darkModeToggle" aria-checked="false" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Stats Overview -->
+  <div class="stats-container">
+    <div class="stat-card">
+      <i class="fas fa-users"></i>
+      <div class="stat-value" id="totalEmployees">0</div>
+      <div class="stat-label">Total Employees</div>
+    </div>
+    <div class="stat-card">
+      <i class="fas fa-money-bill-wave"></i>
+      <div class="stat-value" id="totalPayroll">₹0.00</div>
+      <div class="stat-label">Total Payroll</div>
+    </div>
+    <div class="stat-card">
+      <i class="fas fa-chart-line"></i>
+      <div class="stat-value" id="avgSalary">₹0.00</div>
+      <div class="stat-label">Average Salary</div>
+    </div>
+    <div class="stat-card">
+      <i class="fas fa-building"></i>
+      <div class="stat-value" id="totalDepartments">0</div>
+      <div class="stat-label">Departments</div>
+    </div>
+  </div>
+
+  <!-- Alerts for form messages -->
+  <div id="messageArea" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Employee Registration & Payroll Form -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Employee Registration & Payroll Calculator</h2>
+    </div>
+    <form id="employeeForm" aria-label="Employee Registration and Payroll Form" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="empName" class="required">Name</label>
+          <input type="text" id="empName" name="empName" required aria-required="true" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="empId" class="required">Employee ID</label>
+          <input type="text" id="empId" name="empId" required aria-required="true" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="empDept" class="required">Department</label>
+          <select id="empDept" name="empDept" required aria-required="true">
+            <option value="">Select Department</option>
+            <option value="HR">Human Resources</option>
+            <option value="IT">Information Technology</option>
+            <option value="Finance">Finance</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Operations">Operations</option>
+            <option value="Sales">Sales</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="empDesig" class="required">Designation</label>
+          <input type="text" id="empDesig" name="empDesig" required aria-required="true" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="basicPay" class="required">Basic Pay (₹)</label>
+          <input type="number" id="basicPay" name="basicPay" min="0" required aria-required="true" autocomplete="off" step="any" />
+        </div>
+        <div class="form-group">
+          <label for="allowances">Allowances (₹)</label>
+          <input type="number" id="allowances" name="allowances" min="0" value="0" autocomplete="off" step="any" />
+        </div>
+        <div class="form-group">
+          <label for="deductions">Deductions (₹)</label>
+          <input type="number" id="deductions" name="deductions" min="0" value="0" autocomplete="off" step="any" />
+        </div>
+        <div class="form-group">
+          <label for="netSalary">Net Salary (₹)</label>
+          <input type="text" id="netSalary" name="netSalary" readonly aria-readonly="true" />
+        </div>
+      </div>
+      <div class="flex mt-3">
+        <button type="submit" class="btn" id="addEmployeeBtn">
+          <i class="fas fa-plus-circle"></i>
+          <span>Add Employee</span>
+        </button>
+        <button type="reset" class="btn btn-outline" id="resetFormBtn" style="margin-left: 0.8rem;">
+          <i class="fas fa-redo"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Controls: Search, Export, -->
+  <div class="controls">
+    <div class="search-container">
+      <i class="fas fa-search search-icon"></i>
+      <input type="search" id="searchInput" class="search-input" placeholder="Search by Name or Employee ID" aria-label="Search employees by name or ID" />
+    </div>
+    <div class="export-buttons">
+      <button id="exportExcelBtn" class="btn btn-success">
+        <i class="fas fa-file-excel"></i>
+        <span>Export Excel</span>
+      </button>
+      <button id="exportPdfBtn" class="btn btn-danger">
+        <i class="fas fa-file-pdf"></i>
+        <span>Export PDF</span>
+      </button>
+      <button id="printBtn" class="btn btn-warning">
+        <i class="fas fa-print"></i>
+        <span>Print</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Employee Payroll Table -->
+  <div class="card">
+    <div class="card-header flex-between">
+      <h2>Employee Records</h2>
+      <div id="tableInfo">Showing <span id="currentCount">0</span> of <span id="totalCount">0</span> employees</div>
+    </div>
+    <div class="table-container">
+      <table id="employeeTable" role="grid" aria-describedby="tableDesc">
+        <caption id="tableDesc" class="sr-only">Employee payroll salary details including editing and deleting options</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-sort="empName" tabindex="0" aria-sort="none">Name <span class="sort-arrow"></span></th>
+            <th scope="col" data-sort="empId" tabindex="0" aria-sort="none">Employee ID <span class="sort-arrow"></span></th>
+            <th scope="col" data-sort="empDept" tabindex="0" aria-sort="none">Department <span class="sort-arrow"></span></th>
+            <th scope="col" data-sort="empDesig" tabindex="0" aria-sort="none">Designation <span class="sort-arrow"></span></th>
+            <th scope="col" data-sort="basicPay" tabindex="0" aria-sort="none">Basic Pay (₹) <span class="sort-arrow"></span></th>
+            <th scope="col" data-sort="allowances" tabindex="0" aria-sort="none">Allowances (₹) <span class="sort-arrow"></span></th>
+            <th scope="col" data-sort="deductions" tabindex="0" aria-sort="none">Deductions (₹) <span class="sort-arrow"></span></th>
+            <th scope="col" data-sort="netSalary" tabindex="0" aria-sort="none">Net Salary (₹) <span class="sort-arrow"></span></th>
+            <th scope="col" aria-label="Actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Dynamically Filled -->
+        </tbody>
+      </table>
+    </div>
+    <div class="flex-between mt-2">
+      <div id="paginationInfo"></div>
+      <div id="paginationControls" class="export-buttons"></div>
+    </div>
+  </div>
+</div>
+
+<!-- jQuery CDN -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- SheetJS for Excel export -->
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<!-- jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+<script src="script.js"></script>
+</body>
+</html>
